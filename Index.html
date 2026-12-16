@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบจองรถยนต์บริษัท | Corporate Fleet Booking</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1GhR1quDqH5UIkMWIygRGM1zT34W3kGOW">
+
+  <!-- Mobile Web App & PWA Capabilities -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f294a">
+
+  <!-- โหลดฟอนต์ไทยสำหรับหน้าจอโหลด -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- เร่งความเร็วการเชื่อมต่อล่วงหน้า -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.google.com">
+  <link id="preloadBookingApp" rel="preload" as="document" href="https://script.google.com/a/macros/ccc-ink.com/s/AKfycbz_6r_mjZEQkI-TjuPyt_BuLgXdleXiL_gO7tRa0_-YsINFN_z1elTlE1tO3D0slN9Buw/exec">
+
+  <!-- Hook สำหรับระบบยืนยันตัวตนและสิทธิ์ของบริษัท -->
+  <script src="/js/auth.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #09182c;
+      --navy-primary: #0f294a;
+      --teal-accent: #0f766e;
+      --teal-bright: #2dd4bf;
+      --gold-accent: #fbbf24;
+      --text-light: #f8fafc;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: #f8fafc;
+      overflow: hidden;
+      font-family: 'IBM Plex Sans Thai', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Loading Screen โทน Corporate Fleet */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top right, #134e4a 0%, var(--navy-primary) 48%, var(--bg-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .brand-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 32px 38px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .loader-ring {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .loader-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid var(--teal-bright);
+      border-right: 3px solid var(--gold-accent);
+      border-radius: 50%;
+      animation: spin 0.8s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    .fleet-icon {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: var(--teal-bright);
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-title {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+      color: var(--text-light);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      margin: -6px 0 0 0;
+    }
+
+    .loading-status {
+      color: var(--gold-accent);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen ระบบจองรถยนต์บริษัท -->
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="brand-card">
+      <div class="loader-ring">
+        <svg class="fleet-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 17h14v-5l-2-5H7L5 12v5z"></path>
+          <path d="M5 12h14"></path>
+          <circle cx="7.5" cy="17.5" r="1.5"></circle>
+          <circle cx="16.5" cy="17.5" r="1.5"></circle>
+        </svg>
+      </div>
+      <div class="brand-title">ระบบจองรถยนต์บริษัท</div>
+      <div class="brand-subtitle">Corporate Fleet &amp; Calendar</div>
+      <div class="loading-status">กำลังเตรียมตารางรถและสิทธิ์ผู้ใช้งาน...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <iframe
+      id="appFrame"
+      title="ระบบจองรถยนต์บริษัท"
+      src=""
+      allow="geolocation; camera; microphone"
+      scrolling="yes"
+      onload="hideLoader()">
+    </iframe>
+  </div>
+
+  <script>
+    // เปลี่ยน URL ด้านล่างเป็นลิงก์ Web App ของระบบจองรถเมื่อ Deploy เสร็จ
+    const BOOKING_APP_URL = "https://script.google.com/macros/s/AKfycbzz3bPg75tPcrPdq1Dbf9kWhvQRLaxL5qOnmkKnh-mHTMFBQJI5WXC5F73at-Y77dGM/exec";
+
+    let isLoaded = false;
+
+    function initBookingFrame() {
+      const preloadLink = document.getElementById("preloadBookingApp");
+      const frame = document.getElementById("appFrame");
+      if (preloadLink) preloadLink.href = BOOKING_APP_URL;
+      if (frame && frame.src !== BOOKING_APP_URL) {
+        frame.src = BOOKING_APP_URL;
+      }
+    }
+
+    function hideLoader() {
+      if (isLoaded) return;
+      isLoaded = true;
+
+      const loader = document.getElementById("loading-screen");
+      const frame = document.getElementById("appFrame");
+
+      if (frame) frame.style.opacity = "1";
+      if (loader) {
+        loader.style.opacity = "0";
+        setTimeout(function () {
+          loader.style.visibility = "hidden";
+        }, 350);
+      }
+    }
+
+    // ส่งข้อมูลสิทธิ์จาก /js/auth.js (หากมี) เข้าไปยัง iframe เมื่อพร้อมใช้งาน
+    function postAuthContextToFrame() {
+      const frame = document.getElementById("appFrame");
+      if (!frame || !frame.contentWindow) return;
+
+      const authPayload = {
+        type: "FLEET_AUTH_SYNC",
+        currentUser: window.CURRENT_USER || (window.Auth && typeof window.Auth.getCurrentUser === "function" ? window.Auth.getCurrentUser() : null),
+        isAdmin: typeof window.isAdmin === "boolean" ? window.isAdmin : (window.Auth && typeof window.Auth.isAdmin === "function" ? Boolean(window.Auth.isAdmin()) : undefined)
+      };
+
+      try {
+        frame.contentWindow.postMessage(authPayload, "*");
+      } catch (err) {
+        // ข้ามหากยังอยู่ระหว่างข้ามโดเมน
+      }
+    }
+
+    initBookingFrame();
+    window.addEventListener("load", function () {
+      postAuthContextToFrame();
+    });
+    window.addEventListener("auth:ready", postAuthContextToFrame);
+
+    // Safety Timeout: หากโหลดช้าเกิน 3 วินาที ให้ซ่อนหน้าจอโหลดทันที
+    setTimeout(hideLoader, 3000);
+
+    // ป้องกันการ Pinch-zoom บนสมาร์ตโฟน
+    document.addEventListener("touchmove", function (e) {
+      if (e.scale && e.scale !== 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  </script>
+
+</body>
+</html>
